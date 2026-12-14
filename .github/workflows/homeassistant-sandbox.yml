@@ -1,0 +1,30 @@
+name: Home Assistant sandbox
+on:
+  push:
+    branches: [test/homeassistant-sandbox]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build disposable Home Assistant image
+        run: |
+          mkdir -p /tmp/ha-sandbox/source
+          git archive 0b293ec20a53994b70ae4f80dff3ccf0635985d0 | tar -x -C /tmp/ha-sandbox/source
+          cp sandbox/validate_homeassistant.py /tmp/ha-sandbox/
+          cat >/tmp/ha-sandbox/Dockerfile <<'EOF'
+          FROM ghcr.io/home-assistant/home-assistant:2026.10.3
+          COPY source /tmp/androidtv-source
+          RUN uv pip install --system --reinstall "/tmp/androidtv-source[async]" "adb-shell[async]==0.4.4"
+          COPY validate_homeassistant.py /tmp/validate_homeassistant.py
+          EOF
+          docker build -t ha-sandbox:replay /tmp/ha-sandbox
+      - name: Run replay with network disabled
+        run: |
+          docker run --rm --network none --entrypoint python3 ha-sandbox:replay /tmp/validate_homeassistant.py
