@@ -10,7 +10,8 @@ import androidtv
 from androidtv import constants as c
 from androidtv.firetv.firetv_async import FireTVAsync
 from homeassistant import bootstrap
-from homeassistant.core import HomeAssistant
+from homeassistant.runner import RuntimeConfig, create_event_loop
+from pathlib import Path
 from homeassistant.components import androidtv as integration
 
 APP = "com.amazon.firetv.youtube"
@@ -76,8 +77,10 @@ async def main():
     assert device._cmd_current_app_media_session_state() == c.CMD_CURRENT_APP_MEDIA_SESSION_STATE11
 
     with tempfile.TemporaryDirectory() as config:
-        hass = HomeAssistant(config)
-        assert await bootstrap.async_from_config_dict({"homeassistant": {}}, hass) is not None
+        Path(config, "configuration.yaml").write_text("homeassistant: {}\n", encoding="utf-8")
+        hass = await bootstrap.async_setup_hass(RuntimeConfig(config_dir=config))
+        assert hass is not None
+        assert not hass.config.recovery_mode
         try:
             await hass.async_start()
             connect = AsyncMock(return_value=(device, None))
@@ -146,4 +149,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    with asyncio.Runner(loop_factory=create_event_loop) as runner:
+        runner.run(main())
