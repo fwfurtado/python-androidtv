@@ -123,36 +123,36 @@ class TestConstants(unittest.TestCase):
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE,
-            r"CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp') && CURRENT_APP=${CURRENT_APP#*ActivityRecord{* * } && CURRENT_APP=${CURRENT_APP#*{* * } && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP%\}*} && echo $CURRENT_APP && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp') && CURRENT_APP=${CURRENT_APP#*ActivityRecord{* * } && CURRENT_APP=${CURRENT_APP#*{* * } && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP%\\}*} && echo $CURRENT_APP && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE11
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE11,
-            r"CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mInputMethod(Input)?Target') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mInputMethod(Input)?Target') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE12
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE12,
-            r"CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp|mObscuringWindow') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp|mObscuringWindow') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE13
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE13,
-            r"CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E -m 1 'imeLayeringTarget|imeInputTarget|imeControlTarget') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E -m 1 'imeLayeringTarget|imeInputTarget|imeControlTarget') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE_ASKEY_STI6130
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE_ASKEY_STI6130,
-            r"CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E -m 1 'imeLayeringTarget|imeInputTarget|imeControlTarget') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP  && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys window windows 2>/dev/null | grep -E -m 1 'imeLayeringTarget|imeInputTarget|imeControlTarget') && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP##* } && echo $CURRENT_APP  && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_CURRENT_APP_MEDIA_SESSION_STATE_GOOGLE_TV
         self.assertCommand(
             constants.CMD_CURRENT_APP_MEDIA_SESSION_STATE_GOOGLE_TV,
-            r"CURRENT_APP=$(dumpsys activity a . 2>/dev/null | grep mResumedActivity) && CURRENT_APP=${CURRENT_APP#*ActivityRecord{* * } && CURRENT_APP=${CURRENT_APP#*{* * } && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP%\}*} && echo $CURRENT_APP && dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "CURRENT_APP=$(dumpsys activity a . 2>/dev/null | grep mResumedActivity) && CURRENT_APP=${CURRENT_APP#*ActivityRecord{* * } && CURRENT_APP=${CURRENT_APP#*{* * } && CURRENT_APP=${CURRENT_APP%%/*} && CURRENT_APP=${CURRENT_APP%\\}*} && echo $CURRENT_APP && if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_DEVICE_PROPERTIES
@@ -230,7 +230,7 @@ class TestConstants(unittest.TestCase):
         # CMD_MEDIA_SESSION_STATE
         self.assertCommand(
             constants.CMD_MEDIA_SESSION_STATE,
-            r"dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'",
+            "if [ -n \"$CURRENT_APP\" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then printf '%s\\n' \"$SESSION_DUMP\" | sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | { SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do case \"$SESSION_LINE\" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; 'state=PlaybackState {'*) if [ \"$SESSION_APP\" = \"$CURRENT_APP\" ] && [ -z \"$SESSION_FOUND\" ]; then printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi",
         )
 
         # CMD_MODEL
