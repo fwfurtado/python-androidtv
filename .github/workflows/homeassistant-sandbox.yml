@@ -22,7 +22,7 @@ jobs:
           cat >/tmp/ha-sandbox/Dockerfile <<'EOF'
           FROM ghcr.io/home-assistant/home-assistant:2026.10.3
           COPY source /tmp/androidtv-source
-          RUN uv pip install --system --reinstall "/tmp/androidtv-source[async]" "adb-shell[async]==0.4.4"
+          RUN uv pip install --system --reinstall --no-deps /tmp/androidtv-source
           COPY validate_homeassistant.py /tmp/validate_homeassistant.py
           EOF
           docker build -t ha-sandbox:replay /tmp/ha-sandbox
