@@ -197,7 +197,17 @@ CMD_LAUNCH_APP_GOOGLE_TV = (
 )
 
 #: Get the state from ``dumpsys media_session``; this assumes that the variable ``CURRENT_APP`` has been defined
-CMD_MEDIA_SESSION_STATE = "dumpsys media_session 2>/dev/null | grep -A 100 'Sessions Stack' | grep -A 100 $CURRENT_APP | grep -m 1 'state=PlaybackState {'"
+CMD_MEDIA_SESSION_STATE = (
+    'if [ -n "$CURRENT_APP" ] && SESSION_DUMP=$(dumpsys media_session 2>/dev/null); then '
+    "printf '%s\\n' \"$SESSION_DUMP\" | "
+    "sed -n '/Sessions Stack/,/Session2Tokens/{ s/^[[:space:]]*package=/package=/p; "
+    "s/^[[:space:]]*state=PlaybackState/state=PlaybackState/p; }' | "
+    "{ SESSION_APP=; SESSION_FOUND=; while IFS= read -r SESSION_LINE; do "
+    'case "$SESSION_LINE" in package=*) SESSION_APP=${SESSION_LINE#package=} ;; '
+    "'state=PlaybackState {'*) "
+    'if [ "$SESSION_APP" = "$CURRENT_APP" ] && [ -z "$SESSION_FOUND" ]; then '
+    "printf '%s\\n' \"$SESSION_LINE\"; SESSION_FOUND=1; fi ;; esac; done; }; fi"
+)
 
 #: Determine the current app and get the state from ``dumpsys media_session``
 CMD_CURRENT_APP_MEDIA_SESSION_STATE = CMD_CURRENT_APP + " && " + CMD_MEDIA_SESSION_STATE
