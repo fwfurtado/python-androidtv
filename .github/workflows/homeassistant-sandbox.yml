@@ -26,6 +26,8 @@ jobs:
           COPY validate_homeassistant.py /tmp/validate_homeassistant.py
           EOF
           docker build -t ha-sandbox:replay /tmp/ha-sandbox
-      - name: Run replay with network disabled
+      - name: Run replay on isolated internal network
         run: |
-          docker run --rm --network none --entrypoint python3 ha-sandbox:replay /tmp/validate_homeassistant.py
+          docker network create --internal ha-sandbox-net
+          trap 'docker network rm ha-sandbox-net' EXIT
+          docker run --rm --network ha-sandbox-net --entrypoint python3 ha-sandbox:replay /tmp/validate_homeassistant.py

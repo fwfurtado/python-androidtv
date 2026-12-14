@@ -1,6 +1,7 @@
 """Exercise real Home Assistant config flow and FireTV entities with a fake ADB transport."""
 import asyncio
 import ast
+import base64
 import os
 import tempfile
 from importlib.metadata import version
@@ -34,7 +35,17 @@ class Replay:
     commands = []
 
     async def close(self):
-        pass
+        self.available = False
+
+    async def connect(self, *args, **kwargs):
+        self.available = True
+        return True
+
+    async def screencap(self):
+        self.commands.append('screencap')
+        return base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII='
+        )
 
     async def shell(self, cmd):
         self.commands.append(cmd)
@@ -83,7 +94,11 @@ async def main():
         assert not hass.config.recovery_mode
         try:
             await hass.async_start()
-            connect = AsyncMock(return_value=(device, None))
+            async def connect_device(*args, **kwargs):
+                replay.available = True
+                return device, None
+
+            connect = AsyncMock(side_effect=connect_device)
             # Config flow imports its own reference to the connector.
             with patch.object(integration, "async_connect_androidtv", connect), patch(
                 "homeassistant.components.androidtv.config_flow.async_connect_androidtv", connect
@@ -103,9 +118,12 @@ async def main():
                 remotes = hass.states.async_entity_ids("remote")
                 assert len(players) == len(remotes) == 1, (players, remotes)
                 player = players[0]
+                print("PASS config flow and entities", players, remotes, flush=True)
                 async def refresh():
                     await hass.services.async_call("homeassistant", "update_entity", {"entity_id": player}, blocking=True)
-                    return hass.states.get(player)
+                    state = hass.states.get(player)
+                    assert state is not None and state.state != "unavailable", (state, replay.commands[-10:])
+                    return state
                 async def properties():
                     response = await hass.services.async_call(
                         "androidtv", "adb_command",
